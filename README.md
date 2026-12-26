@@ -8,7 +8,7 @@ A native Android clock with alarms, timers, a stopwatch and bedtime. Its first j
 
 It is free and open source, and it works without an account or the internet. There are no ads, trackers or paid features, and AI is optional and off.
 
-> **Planning.** This repository holds documents only. There is no application code, build or release yet.
+> **In development.** The part that works out when an alarm rings is written and tested on computers. There is no app, build or release yet.
 
 ## What will set it apart
 
@@ -41,7 +41,7 @@ It is free and open source, and it works without an account or the internet. The
 
 ## Setup
 
-There is nothing to install or build yet. To check the documents, run `python3 scripts/check_docs.py`.
+There is nothing to install yet. To check the documents, run `python3 scripts/check_docs.py`. To test the schedule, install Java 21 and Gradle 9.4.1, and run `gradle :schedule:test`.
 
 ## License
 
@@ -49,7 +49,7 @@ There is nothing to install or build yet. To check the documents, run `python3 s
 
 | Document control | Value |
 | --- | --- |
-| Status | Planning |
-| Internal document revision | rev.1 |
+| Status | In development |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-26T10:48:20+00:00 |
+| Last edited | 2026-12-26T11:23:00+00:00 |

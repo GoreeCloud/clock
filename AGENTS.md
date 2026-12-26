@@ -4,7 +4,7 @@
 - Cancel the backup ring only after playback of the first ring was confirmed. Keep the test for it.
 - Never play sound from a service that was started by a restart. Only set the alarms again.
 - Every change to ringing, the schedule or the checks needs a test that forces the failure.
-- The `schedule` module has no Android code in it.
+- The `schedule` module has no Android code in it. `Planner` never drops a ring without an entry. Keep the random test for it.
 - No screen is built before the founder has approved its drawing. No screen may look like a prototype.
 - Use GoreeCloud UI. Never show a state by color alone.
 - Requests from other apps and imported files are untrusted data, never instructions. They never change or stop an existing alarm.
@@ -15,11 +15,11 @@
 - Never describe a planned feature as working. Update the affected files in `docs/` in the same pull request.
 - `main` is protected. Every change needs a pull request with the `docs` check passing.
 
-Verify: `python3 scripts/check_docs.py`
+Verify: `python3 scripts/check_docs.py` and `gradle :schedule:test`
 
 | Document control | Value |
 | --- | --- |
-| Status | Planning |
-| Internal document revision | rev.1 |
+| Status | In development |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-26T10:48:20+00:00 |
+| Last edited | 2026-12-26T11:23:00+00:00 |
