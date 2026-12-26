@@ -4,6 +4,7 @@ package com.goreecloud.clock
 import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
@@ -168,11 +169,18 @@ class EngineTest {
         finished("nobodyAnswers")
     }
 
+    /** Android refuses some of these ways without a word, depending on its version. So whoever calls this looks at the result. */
+    private fun setVolume(level: Int) {
+        shell("cmd audio set-volume 4 $level")
+        if (!gentle) shell("su 0 cmd media_session volume --stream 4 --set $level")
+    }
+
     @Test fun volumeAtZeroIsRaisedAndPutBack() {
         val audio = context.getSystemService(AudioManager::class.java)
         // Most phones do not go below 1. Android ignores a lower number without a word, so ask for the lowest one it has.
         val lowest = audio.getStreamMinVolume(AudioManager.STREAM_ALARM)
-        shell("cmd media_session volume --stream 4 --set $lowest")
+        val before = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+        setVolume(lowest)
         waitFor("The lowest volume", 5) { audio.getStreamVolume(AudioManager.STREAM_ALARM) == lowest }
         say("lowest alarm volume on this phone: $lowest" + if (lowest > 0) ", so raising it from zero is not proven here" else "")
         val at = ringIn(6)
@@ -182,18 +190,31 @@ class EngineTest {
         assertEquals(if (lowest == 0) Reason.VOLUME_WAS_ZERO else Reason.NONE, entry.reason)
         press(R.string.stop)
         waitFor("The old volume", 5) { !isSounding() && audio.getStreamVolume(AudioManager.STREAM_ALARM) == lowest }
+        setVolume(before)
+        waitFor("The volume from before the test", 5) { audio.getStreamVolume(AudioManager.STREAM_ALARM) == before }
         finished("volumeAtZeroIsRaisedAndPutBack")
     }
 
+    /** Total silence, which not even alarms get through. Android 10 has no command for it, so there the app is allowed to ask. */
+    private fun silence(on: Boolean) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            shell("cmd notification set_dnd ${if (on) "none" else "off"}")
+        } else {
+            shell("cmd notification allow_dnd ${context.packageName}")
+            val filter = if (on) NotificationManager.INTERRUPTION_FILTER_NONE else NotificationManager.INTERRUPTION_FILTER_ALL
+            context.getSystemService(NotificationManager::class.java).setInterruptionFilter(filter)
+        }
+    }
+
     @Test fun totalSilenceIsNotCalledRinging() {
-        shell("cmd notification set_dnd none")
+        silence(true)
         try {
             waitFor("Total silence", 10) { Problem.DO_NOT_DISTURB_IS_SILENT in Checks(context).problems() }
             val at = ringIn(4)
             waitFor("The honest answer", 80) { entry(at)?.outcome == Outcome.MISSED }
             assertEquals(Reason.DO_NOT_DISTURB, entry(at)!!.reason)
         } finally {
-            shell("cmd notification set_dnd off")
+            silence(false)
         }
         press(R.string.stop)
         finished("totalSilenceIsNotCalledRinging")

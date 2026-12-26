@@ -39,11 +39,12 @@ def problems(tree: str) -> list[str]:
         if kind in ("activity", "activity-alias", "service", "receiver", "provider"):
             if a.get("exported") == "true" and name not in OPEN_TO_OTHERS:
                 found.append(f"Other apps can reach {name}")
+            # On the application alone it counts for nothing. Android looks at each part.
+            if name.startswith(PACKAGE + ".") and a.get("directBootAware") != "true":
+                found.append(f"Would not run before the first unlock: {name}")
         if kind == "application":
             if a.get("usesCleartextTraffic") != "false":
                 found.append("Plain web traffic is not switched off")
-            if a.get("directBootAware") != "true":
-                found.append("Alarms would not ring before the first unlock")
     return found
 
 
@@ -51,7 +52,7 @@ def main() -> int:
     aapt2, apk = sys.argv[1:3]
     tree = subprocess.run([aapt2, "dump", "xmltree", "--file", "AndroidManifest.xml", apk], check=True, capture_output=True, text=True).stdout
     found = problems(tree)
-    print("\n".join(found) if found else "The app file keeps its promises: no internet permission, and other apps can reach nothing.")
+    print("\n".join(found) if found else "The app file keeps its promises: no internet permission, other apps can reach nothing, and all of it runs before the first unlock.")
     return 1 if found else 0
 
 

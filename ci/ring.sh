@@ -32,13 +32,18 @@ run() { # test, extra arguments
   grep -q '^OK (' "logs/$1.txt" && grep -q "finished $1" "logs/$1.log"
 }
 
-saved() { "${adb[@]}" shell run-as $app cat "/data/user_de/0/$app/files/engine/state" 2>/dev/null | tr -d '\r'; }
+# The saved state, read as the emulator's own administrator. Waiting happens on the emulator: Android 10 answers each call slowly.
+state=/data/user_de/0/$app/files/engine/state
+saved() { "${adb[@]}" shell su 0 cat $state 2>/dev/null | tr -d '\r'; }
+wait_for_sound() { # seconds
+  "${adb[@]}" shell "n=0; while [ \$n -lt $1 ]; do su 0 grep -q SOUNDED $state 2>/dev/null && break; n=\$((n+1)); sleep 1; done"
+}
 
 # Kills the app the moment it starts to ring, before it can confirm anything. It has to sound all the same.
 killed() {
   run setForLater -e seconds 20 || return 1
-  "${adb[@]}" shell "run-as $app sh -c 'n=0; while [ \$n -lt 900 ]; do p=\$(pidof $app); if [ -n \"\$p\" ]; then kill -9 \$p; echo \"    killed while starting\"; break; fi; n=\$((n+1)); sleep 0.05; done'" | tee logs/killed.txt
-  for _ in $(seq 1 45); do saved | grep -q SOUNDED && break; sleep 2; done
+  "${adb[@]}" shell "su 0 sh -c 'n=0; while [ \$n -lt 900 ]; do p=\$(pidof $app); if [ -n \"\$p\" ]; then kill -9 \$p && echo \"    killed while starting\"; break; fi; n=\$((n+1)); sleep 0.05; done'" | tee logs/killed.txt
+  wait_for_sound 90
   saved | grep '^entry' | sed 's/^/    /'
   "${adb[@]}" logcat -d > logs/killed.log || true
   grep -q killed logs/killed.txt && saved | grep -q SOUNDED
@@ -46,10 +51,12 @@ killed() {
 
 restart() {
   "${adb[@]}" shell locksettings set-pin 1234 >/dev/null
-  run setForLater -e seconds 150 || return 1
+  run setForLater -e seconds 180 || return 1
+  # Android writes down only after about ten seconds that an app was opened, and starts no app after a restart that never was.
+  sleep 20
   "${adb[@]}" reboot; "${adb[@]}" wait-for-device
   for _ in $(seq 1 100); do [ "$("${adb[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
-  for _ in $(seq 1 130); do saved | grep -q 'SOUNDED' && break; sleep 2; done
+  wait_for_sound 260
   "${adb[@]}" shell dumpsys user | grep -m1 -E 'State: ' | sed 's/^ */    phone after the restart: /'
   saved | grep '^entry' | sed 's/^/    /'
   "${adb[@]}" logcat -d > logs/restart.log || true
