@@ -41,6 +41,7 @@ class EngineTest {
     private val context: Context = instrumentation.targetContext
     private val engine = Engine(context)
     private val everyDay = DayOfWeek.entries.toSet()
+    private val gentle = InstrumentationRegistry.getArguments().getString("gentle") == "true"
 
     private fun shell(command: String): String =
         ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).use { it.readBytes().decodeToString() }.trim()
@@ -81,14 +82,19 @@ class EngineTest {
 
     @Test fun onTimeWhileThePhoneSleeps() {
         shell("input keyevent KEYCODE_SLEEP")
-        shell("dumpsys battery unplug")
-        shell("dumpsys deviceidle force-idle deep")
-        assertTrue(shell("dumpsys deviceidle get deep").contains("IDLE"))
+        // On a person's own phone, only the screen goes off. Deep sleep is forced on test phones only.
+        if (!gentle) {
+            shell("dumpsys battery unplug")
+            shell("dumpsys deviceidle force-idle deep")
+            assertTrue(shell("dumpsys deviceidle get deep").contains("IDLE"))
+        }
         val at = ringIn(20)
         assertTrue(engine.isNextRingSet())
         val entry = waitForSound(at, 30)
-        shell("dumpsys deviceidle unforce")
-        shell("dumpsys battery reset")
+        if (!gentle) {
+            shell("dumpsys deviceidle unforce")
+            shell("dumpsys battery reset")
+        }
         assertTrue("It was late: $entry", Duration.between(at, entry.sounded) in Duration.ZERO..Duration.ofSeconds(2))
         assertFalse(entry.byBackup)
         assertEquals(Reason.NONE, entry.reason)
