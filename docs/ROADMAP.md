@@ -1,0 +1,20 @@
+# Roadmap
+
+| Stage | What gets built | Gate | Status |
+| --- | --- | --- | --- |
+| 0. Foundation | Records, icon, drawings, threat model and library audit | The drawings for stages 1 and 2 are approved, and every open risk has an owner | Current. Icon and main screens approved December 26, 2026 |
+| 1. Ringing engine | Schedule, ring, backup ring, record and Alarm check, with a plain test build that is never installed for daily use | All forced failures pass, then 30 real alarms over 7 nights on a OnePlus phone: none missed, each within 2 seconds | Not started |
+| 2. Alarms app | Alarms, edit, ringing, Alarm check, setup, tips, settings, support and the Next alarm widget | It passes on an emulator and a real phone, with TalkBack and large text | Not started |
+| 3. Timer and stopwatch | Several timers, linked timers, laps and the Timer widget | Ten timers end on time with the screen off, also across a restart | Not started |
+| 4. Bedtime | The dial, wind down, sleep sounds, suggestions and the Tonight widget | Seven real nights. The phone's own settings are always restored | Not started |
+| 5. Ecosystem | Remaining platform systems and AI settings | Each one works, or has a recorded reason why it does not apply | Not started |
+| 6. Stable | Accessibility, security and vulnerability review, four icon versions in place, tablet layouts | Every GoreeCloud release rule passes for the exact version | Not started |
+
+**Order of work:** the ringing engine comes before the screens, because a missed alarm costs people their morning.
+
+| Document control | Value |
+| --- | --- |
+| Status | Planning |
+| Internal document revision | rev.1 |
+| External document version | 1.0.0 |
+| Last edited | 2026-12-26T10:48:20+00:00 |
