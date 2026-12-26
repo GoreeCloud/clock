@@ -18,6 +18,7 @@ import com.goreecloud.clock.schedule.Alarm
 import com.goreecloud.clock.schedule.Entry
 import com.goreecloud.clock.schedule.Outcome
 import com.goreecloud.clock.schedule.Reason
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -80,21 +81,26 @@ class EngineTest {
 
     private fun isSounding() = context.getSystemService(AudioManager::class.java).activePlaybackConfigurations.any { it.audioAttributes.usage == android.media.AudioAttributes.USAGE_ALARM }
 
+    /** Also after a test that failed, so that it cannot spoil the next one. */
+    @After fun wakeUp() {
+        if (gentle) return
+        shell("dumpsys deviceidle unforce")
+        shell("dumpsys battery reset")
+    }
+
     @Test fun onTimeWhileThePhoneSleeps() {
         shell("input keyevent KEYCODE_SLEEP")
         // On a person's own phone, only the screen goes off. Deep sleep is forced on test phones only.
         if (!gentle) {
             shell("dumpsys battery unplug")
-            shell("dumpsys deviceidle force-idle deep")
-            assertTrue(shell("dumpsys deviceidle get deep").contains("IDLE"))
+            // Plain Android images come with deep sleep switched off.
+            shell("dumpsys deviceidle enable deep")
+            val answer = shell("dumpsys deviceidle force-idle deep")
+            assertEquals("The phone does not sleep deeply: $answer", "IDLE", shell("dumpsys deviceidle get deep"))
         }
         val at = ringIn(20)
         assertTrue(engine.isNextRingSet())
         val entry = waitForSound(at, 30)
-        if (!gentle) {
-            shell("dumpsys deviceidle unforce")
-            shell("dumpsys battery reset")
-        }
         assertTrue("It was late: $entry", Duration.between(at, entry.sounded) in Duration.ZERO..Duration.ofSeconds(2))
         assertFalse(entry.byBackup)
         assertEquals(Reason.NONE, entry.reason)
@@ -164,9 +170,11 @@ class EngineTest {
 
     @Test fun volumeAtZeroIsRaisedAndPutBack() {
         val audio = context.getSystemService(AudioManager::class.java)
-        shell("cmd media_session volume --stream 4 --set 0")
-        val lowest = audio.getStreamVolume(AudioManager.STREAM_ALARM)
-        say("lowest alarm volume on this phone: $lowest")
+        // Most phones do not go below 1. Android ignores a lower number without a word, so ask for the lowest one it has.
+        val lowest = audio.getStreamMinVolume(AudioManager.STREAM_ALARM)
+        shell("cmd media_session volume --stream 4 --set $lowest")
+        waitFor("The lowest volume", 5) { audio.getStreamVolume(AudioManager.STREAM_ALARM) == lowest }
+        say("lowest alarm volume on this phone: $lowest" + if (lowest > 0) ", so raising it from zero is not proven here" else "")
         val at = ringIn(6)
         assertEquals(lowest == 0, Problem.VOLUME_IS_ZERO in Checks(context).problems())
         val entry = waitForSound(at, 15)
