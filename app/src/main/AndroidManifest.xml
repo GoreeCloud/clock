@@ -15,6 +15,7 @@
     <!-- Alarms have to ring before the first unlock after a restart, so everything here works then. -->
     <application
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/no_backup"
         android:directBootAware="true"
         android:icon="@drawable/ic_alarm"
         android:label="@string/app_name"

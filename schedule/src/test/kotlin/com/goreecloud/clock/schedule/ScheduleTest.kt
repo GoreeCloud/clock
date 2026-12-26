@@ -132,6 +132,6 @@ class ScheduleTest {
             { Alarm(1, noon) }, { Alarm(1, noon, EVERY_DAY, LocalDate.of(2027, 1, 1)) }, { Alarm(0, noon, EVERY_DAY) },
             { Alarm(1, noon, EVERY_DAY, snoozeMinutes = 0) }, { Alarm(1, noon, EVERY_DAY, snoozeLimit = -1) }, { Alarm(1, noon.plusNanos(1), EVERY_DAY) },
         )
-        for (make in wrong) assertThrows(IllegalArgumentException::class.java) { make() }
+        for (make in wrong) assertTrue(runCatching { make() }.exceptionOrNull() is IllegalArgumentException)
     }
 }

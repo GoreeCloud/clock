@@ -8,7 +8,7 @@ A native Android clock with alarms, timers, a stopwatch and bedtime. Its first j
 
 It is free and open source, and it works without an account or the internet. There are no ads, trackers or paid features, and AI is optional and off.
 
-> **In development.** The part that works out when an alarm rings is written and tested on computers. There is no app, build or release yet.
+> **In development.** The ringing engine works on emulators. It has no screens yet, was not tried on a real phone, and is not meant to be installed. There is no release.
 
 ## What will set it apart
 
@@ -41,15 +41,15 @@ It is free and open source, and it works without an account or the internet. The
 
 ## Setup
 
-There is nothing to install yet. To check the documents, run `python3 scripts/check_docs.py`. To test the schedule, install Java 21 and Gradle 9.4.1, and run `gradle :schedule:test`.
+There is nothing to install yet. To check the documents, run `python3 scripts/check_docs.py`. To build, install Java 21, Gradle 9.7.1 and the Android SDK 37.1, and run `gradle :schedule:test :app:assembleDebug :app:assembleDebugAndroidTest`. With an emulator running, `bash ci/ring.sh app/build/outputs/apk` rings real alarms.
 
 ## License
 
-[Apache-2.0](LICENSE). No outside code is included yet. The name and icon are not covered by the code license.
+[Apache-2.0](LICENSE). The alarm sound is our own and is made by `scripts/make_sound.py`. The app contains the Kotlin standard library (Apache-2.0) and no other outside code. The name and icon are not covered by the code license.
 
 | Document control | Value |
 | --- | --- |
 | Status | In development |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-26T11:23:00+00:00 |
+| Last edited | 2026-12-26T12:02:52+00:00 |

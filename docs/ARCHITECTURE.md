@@ -1,6 +1,6 @@
 # Architecture
 
-> Planned. Nothing here is implemented yet.
+> `schedule` and `ring` are written, `checks` in part. The rest is planned.
 
 ## Modules
 
@@ -10,15 +10,20 @@
 | `schedule` | Works out the next ring: days, skipped dates, time zones and daylight saving. No Android code, so it can be tested alone and moved to Codi later |
 | `ring` | Receives the alarm, plays the sound, confirms it, and handles snooze, stop and the backup |
 | `checks` | Reads every setting that could stop an alarm |
-| `store` | Alarms, timers, laps and the record of what happened |
+| `store` | Alarms and the record of what happened. Timers and laps follow |
+
+Today `ring`, `checks` and `store` are one package inside `app`. They become modules when a second part of the app needs them.
 
 ## How an alarm rings
 1. `schedule` works out the next time, and Clock hands it to Android with `setAlarmClock`. The backup is a second, separate entry one minute later.
 2. When it is due, a foreground service starts, and the ringing screen shows over the lock screen.
-3. The sound plays as an alarm. Clock checks that the player's position really moves and that the alarm volume is not zero.
+3. The sound plays as an alarm. Clock checks that the player's position really moves, that the alarm volume is not zero, that Do Not Disturb lets alarms through, and that Android did not refuse the audio focus. A player goes on counting while Android silences it, so its position alone proves nothing.
 4. Only then is the backup cancelled, and the record says "sounded" with the exact time.
-5. If the chosen sound does not play within 3 seconds, a sound inside the app takes over. Vibration starts in every case.
-6. If nobody reacts, it gets louder, then snoozes, and the record says so.
+5. If the chosen sound does not play within 3 seconds, a sound inside the app takes over. Vibration starts in every case. An alarm volume at zero is raised to half for this ring and put back afterwards.
+6. It rises to full within a minute. If nobody reacts for ten minutes, it snoozes. When no snooze is left, the record says unanswered.
+7. If the backup is silent too, the ring is recorded as missed with the reason, and the phone goes on vibrating.
+
+**Each alarm has six separate places** in Android's alarm list: ring, backup, snooze, its backup, late, and its backup. So a ring for tomorrow can never replace a backup for today.
 
 **What Clock cannot know:** whether a person heard it. It confirms that Android is playing the sound, and says no more than that.
 
@@ -51,7 +56,7 @@ Alarms, timers and settings export to an open JSON file and import from it.
 | Part | Planned choice | License to confirm |
 | --- | --- | --- |
 | Screens | Kotlin and Jetpack Compose with the GoreeCloud UI Android library | MIT |
-| Records | AndroidX Room | Apache-2.0 |
+| Records | One small file of our own with a checksum, and the copy from before. It replaces the planned Room database: a whole state is saved at once, and it needs no library | None |
 | Widgets | AndroidX Glance | Apache-2.0 |
 | Sound | Android's own media player | Part of Android |
 | Typeface | Lexend, for clear numbers | SIL OFL 1.1 |
@@ -60,7 +65,8 @@ Versions and checksums are fixed when the first source is added. Every license i
 
 ## Still open
 - **Timer endings:** `setAlarmClock` is the most reliable, but Android then shows a timer as the next alarm. The other exact alarm is limited while the phone sleeps. Stage 1 measures both.
-- **Service type:** which foreground service type fits an alarm on Android 14 and later is settled by a test in stage 1.
+- **Service type, answered:** `systemExempted`. Android allows it to apps that hold the exact alarm permission. [Android documentation](https://developer.android.com/develop/background-work/services/fgs/service-types)
+- **Force stop:** Android removes every alarm then. Today the next look says only that the reason is unknown.
 
 ## Language
 Codi is not a Candidate yet, so it blocks nothing today. `schedule` holds no Android code, so it can move to Codi when its gate passes. Android requires Kotlin at the entry points.
@@ -68,6 +74,6 @@ Codi is not a Candidate yet, so it blocks nothing today. `schedule` holds no And
 | Document control | Value |
 | --- | --- |
 | Status | Planning |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-26T10:48:20+00:00 |
+| Last edited | 2026-12-26T12:02:52+00:00 |

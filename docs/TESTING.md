@@ -1,6 +1,21 @@
 # Testing
 
-> Planned. No test has run yet.
+> The schedule and the forced failures marked below run in every pull request. The rest is planned.
+
+## What runs today
+
+`ci/ring.sh` rings real alarms on emulators with Android 10, 14, 16 and 17. On Android 17, it also switches on the strict rules for background sound.
+
+| Test | Expects |
+| --- | --- |
+| The phone sleeps deeply | Sound within 2 seconds, and no second ring after Stop |
+| The first ring is silent | The backup sounds one minute later, and the record says why |
+| The app is killed as it starts to ring | It sounds all the same |
+| The phone restarts and stays locked | It rings before anyone unlocks it |
+| The sound file is gone | The sound inside the app takes over |
+| Alarm volume at zero | It is raised, and put back. Many phones do not allow zero at all |
+| Total silence | It is recorded as missed because of Do Not Disturb, never as sounded |
+| Snooze, no snooze left, nobody answers, two alarms at once | Each ends as it should |
 
 ## What has to pass
 
@@ -21,6 +36,6 @@ An emulator cannot prove that a phone maker's battery limits let an alarm throug
 | Document control | Value |
 | --- | --- |
 | Status | Planning |
-| Internal document revision | rev.1 |
+| Internal document revision | rev.2 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-26T10:48:20+00:00 |
+| Last edited | 2026-12-26T12:02:52+00:00 |
