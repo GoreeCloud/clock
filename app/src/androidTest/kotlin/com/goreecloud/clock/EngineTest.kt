@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.goreecloud.clock
 
+import android.app.AlarmManager
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.media.AudioManager
 import android.os.Build
@@ -14,6 +16,7 @@ import com.goreecloud.clock.ring.Checks
 import com.goreecloud.clock.ring.Engine
 import com.goreecloud.clock.ring.Problem
 import com.goreecloud.clock.ring.RingService
+import com.goreecloud.clock.ring.Slot
 import com.goreecloud.clock.ring.Sound
 import com.goreecloud.clock.schedule.Alarm
 import com.goreecloud.clock.schedule.Entry
@@ -23,6 +26,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.DayOfWeek
@@ -82,6 +86,18 @@ class EngineTest {
 
     private fun isSounding() = context.getSystemService(AudioManager::class.java).activePlaybackConfigurations.any { it.audioAttributes.usage == android.media.AudioAttributes.USAGE_ALARM }
 
+    /**
+     * Starting a test stops the app first, and Android then removes the alarms of a stopped app. On a busy phone that
+     * comes seconds later and would remove the alarms of the test. So this waits until it is over.
+     */
+    @Before fun settle() {
+        when {
+            Build.VERSION.SDK_INT >= 34 -> shell("timeout 120 am wait-for-broadcast-barrier")
+            Build.VERSION.SDK_INT >= 31 -> shell("timeout 120 am wait-for-broadcast-idle")
+            else -> SystemClock.sleep(15_000)
+        }
+    }
+
     /** Also after a test that failed, so that it cannot spoil the next one. */
     @After fun wakeUp() {
         if (gentle) return
@@ -130,6 +146,25 @@ class EngineTest {
         press(R.string.stop)
         waitFor("Stopping", 5) { !isSounding() }
         finished("theBackupRingsWhenTheFirstIsSilent")
+    }
+
+    @Test fun aLostBackupIsReplaced() {
+        Sound.silentForTest = true
+        val at = ringIn(5)
+        waitFor("The silent ring", 10) { entry(at) != null }
+        // As if Android had lost it.
+        val backup = engine.place(1, Slot.BACKUP, at, PendingIntent.FLAG_NO_CREATE)!!
+        context.getSystemService(AlarmManager::class.java).cancel(backup)
+        backup.cancel()
+        Sound.silentForTest = false
+        val entry = waitForSound(at, 75)
+        assertTrue(entry.byBackup)
+        assertEquals(Reason.FIRST_RING_SILENT, entry.reason)
+        val late = Duration.between(at, entry.sounded).toMillis()
+        assertTrue("$late ms", late in 61_000..65_000)
+        press(R.string.stop)
+        waitFor("Stopping", 5) { !isSounding() }
+        finished("aLostBackupIsReplaced")
     }
 
     @Test fun aMissingSoundFileIsReplaced() {

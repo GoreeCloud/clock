@@ -18,7 +18,7 @@ Today `ring`, `checks` and `store` are one package inside `app`. They become mod
 1. `schedule` works out the next time, and Clock hands it to Android with `setAlarmClock`. The backup is a second, separate entry one minute later.
 2. When it is due, a foreground service starts, and the ringing screen shows over the lock screen.
 3. The sound plays as an alarm. Clock checks that the player's position really moves, that the alarm volume is not zero, that Do Not Disturb lets alarms through, and that Android did not refuse the audio focus. A player goes on counting while Android silences it, so its position alone proves nothing.
-4. Only then is the backup cancelled, and the record says "sounded" with the exact time.
+4. Only then is the backup cancelled, and the record says "sounded" with the exact time. If a ring is still silent after a minute, Clock tries again by itself as well, in case Android has lost the backup.
 5. If the chosen sound does not play within 3 seconds, a sound inside the app takes over. Vibration starts in every case. An alarm volume at zero is raised to half for this ring and put back afterwards.
 6. It rises to full within a minute. If nobody reacts for ten minutes, it snoozes. When no snooze is left, the record says unanswered.
 7. If the backup is silent too, the ring is recorded as missed with the reason, and the phone goes on vibrating.
@@ -74,6 +74,6 @@ Codi is not a Candidate yet, so it blocks nothing today. `schedule` holds no And
 | Document control | Value |
 | --- | --- |
 | Status | Planning |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-26T12:02:52+00:00 |
+| Last edited | 2026-12-27T14:49:25+00:00 |

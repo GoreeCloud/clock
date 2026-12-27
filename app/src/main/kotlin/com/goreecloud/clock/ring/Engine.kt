@@ -116,7 +116,7 @@ class Engine(context: Context) {
         wanted[ring.alarmId to Slot.LATE_BACKUP] = Planned(ring.alarmId, ring.at, at.plus(Schedule.BACKUP_AFTER), true)
     }
 
-    private fun place(alarmId: Long, slot: Slot, planned: Instant, flag: Int = PendingIntent.FLAG_UPDATE_CURRENT): PendingIntent? =
+    internal fun place(alarmId: Long, slot: Slot, planned: Instant, flag: Int = PendingIntent.FLAG_UPDATE_CURRENT): PendingIntent? =
         PendingIntent.getBroadcast(
             context, 0,
             // Urgent. Otherwise it waits in line behind every other app, and while a phone starts that takes minutes.

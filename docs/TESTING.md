@@ -10,6 +10,7 @@
 | --- | --- |
 | The phone sleeps deeply | Sound within 2 seconds, and no second ring after Stop |
 | The first ring is silent | The backup sounds one minute later, and the record says why |
+| Android loses the backup ring | Clock tries again by itself after a minute |
 | The app is killed as it starts to ring | It sounds all the same |
 | The phone restarts and stays locked | It rings before anyone unlocks it |
 | The sound file is gone | The sound inside the app takes over |
@@ -36,6 +37,6 @@ An emulator cannot prove that a phone maker's battery limits let an alarm throug
 | Document control | Value |
 | --- | --- |
 | Status | Planning |
-| Internal document revision | rev.3 |
+| Internal document revision | rev.4 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-26T18:38:51+00:00 |
+| Last edited | 2026-12-27T14:49:25+00:00 |

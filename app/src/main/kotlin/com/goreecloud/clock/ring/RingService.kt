@@ -71,12 +71,7 @@ class RingService : Service() {
         val same = current.find { it.alarmId == alarmId && it.planned == planned }
 
         if (same != null) {
-            // The backup is due and the first ring is still not confirmed: try again from the start, with the sound inside the app.
-            if (backup && !same.confirmed) {
-                same.backup = true
-                if (trouble == Reason.NONE) trouble = Reason.FIRST_RING_SILENT
-                play(null)
-            }
+            if (backup) tryAgain(listOf(same))
             return
         }
         val wanted = when (slot) {
@@ -100,6 +95,15 @@ class RingService : Service() {
         handler.post(watch)
     }
 
+    /** The first ring is still not confirmed: again from the start, with the sound inside the app. Once for each ring. */
+    private fun tryAgain(rings: List<Current>) {
+        val silent = rings.filter { !it.confirmed && !it.backup }
+        if (silent.isEmpty()) return
+        for (ring in silent) ring.backup = true
+        if (trouble == Reason.NONE) trouble = Reason.FIRST_RING_SILENT
+        play(null)
+    }
+
     private fun play(address: String?) {
         this.address = address
         if (!sound.start(address) && address != null) {
@@ -112,6 +116,8 @@ class RingService : Service() {
         override fun run() {
             if (current.isEmpty()) return
             val ringing = SystemClock.elapsedRealtime() - began
+            // Android should have sent the backup by now. If it lost it, this does not wait for it.
+            if (ringing >= OWN_BACKUP_MILLIS) tryAgain(current)
             when (val hearing = sound.hearing()) {
                 Hearing.Playing -> for (ring in current.filter { !it.confirmed }) {
                     ring.confirmed = true
@@ -216,6 +222,9 @@ class RingService : Service() {
         const val SNOOZE = "com.goreecloud.clock.SNOOZE"
         private const val CHANNEL = "alarms"
         private const val RISE_MILLIS = 60_000L
+
+        /** One second after the backup that Android holds, so that one comes first. */
+        private const val OWN_BACKUP_MILLIS = 61_000L
 
         /** After ten minutes without an answer it snoozes by itself. Only the tests shorten this. */
         @Volatile internal var ringForMillis = 600_000L

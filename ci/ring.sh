@@ -10,7 +10,7 @@ case "$("${adb[@]}" shell getprop ro.hardware | tr -d '\r')" in
 esac
 folder=$1; shift
 tests=("$@")
-[ $# -gt 0 ] || tests=(onTimeWhileThePhoneSleeps theBackupRingsWhenTheFirstIsSilent aMissingSoundFileIsReplaced snoozeRingsAgain nobodyAnswers
+[ $# -gt 0 ] || tests=(onTimeWhileThePhoneSleeps theBackupRingsWhenTheFirstIsSilent aLostBackupIsReplaced aMissingSoundFileIsReplaced snoozeRingsAgain nobodyAnswers
   volumeAtZeroIsRaisedAndPutBack totalSilenceIsNotCalledRinging twoAlarmsAtOnceAndADeletedOne theChecksFindNothingWrong killed restart)
 app=com.goreecloud.clock
 "${adb[@]}" install -r "$(find "$folder" -name 'app-debug.apk' | head -1)" >/dev/null
@@ -21,6 +21,8 @@ api=$("${adb[@]}" shell getprop ro.build.version.sdk | tr -d '\r')
 # Android 17: also take away the exemption that alarm clocks have, so this passes under the strictest rules.
 if [ "$api" -ge 37 ]; then "${adb[@]}" shell cmd audio set-enable-hardening enable || true; fi
 mkdir -p logs; bad=0
+# An emulator that has just started still sets up dozens of apps. The tests measure Clock, not that.
+"${adb[@]}" shell 'n=0; while [ $n -lt 36 ]; do read a b < /proc/loadavg; [ ${a%.*} -lt 3 ] && break; n=$((n+1)); sleep 5; done; echo "    load before the tests: $a after $((n*5)) seconds"'
 
 run() { # test, extra arguments
   "${adb[@]}" shell pm clear $app >/dev/null
