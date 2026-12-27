@@ -171,6 +171,7 @@ class EngineTest {
 
     /** Android refuses some of these ways without a word, depending on its version. So whoever calls this looks at the result. */
     private fun setVolume(level: Int) {
+        if (Build.VERSION.SDK_INT < 31) context.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_ALARM, level, 0)
         shell("cmd audio set-volume 4 $level")
         if (!gentle) shell("su 0 cmd media_session volume --stream 4 --set $level")
     }

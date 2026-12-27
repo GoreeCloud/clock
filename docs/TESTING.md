@@ -13,7 +13,7 @@
 | The app is killed as it starts to ring | It sounds all the same |
 | The phone restarts and stays locked | It rings before anyone unlocks it |
 | The sound file is gone | The sound inside the app takes over |
-| Alarm volume at zero | It is raised, and put back. Many phones do not allow zero at all |
+| The lowest alarm volume that the phone has | It rings, and the volume is the same afterwards. A phone that allows zero would also show that Clock raises it. The emulators do not go below 1, so that is **not proven** |
 | Total silence | It is recorded as missed because of Do Not Disturb, never as sounded |
 | Snooze, no snooze left, nobody answers, two alarms at once | Each ends as it should |
 
@@ -36,6 +36,6 @@ An emulator cannot prove that a phone maker's battery limits let an alarm throug
 | Document control | Value |
 | --- | --- |
 | Status | Planning |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | 1.0.0 |
-| Last edited | 2026-12-26T12:02:52+00:00 |
+| Last edited | 2026-12-26T18:38:51+00:00 |

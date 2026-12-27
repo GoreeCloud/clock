@@ -119,7 +119,8 @@ class Engine(context: Context) {
     private fun place(alarmId: Long, slot: Slot, planned: Instant, flag: Int = PendingIntent.FLAG_UPDATE_CURRENT): PendingIntent? =
         PendingIntent.getBroadcast(
             context, 0,
-            Intent(context, AlarmReceiver::class.java).setData(Uri.parse("clock:$alarmId/$slot"))
+            // Urgent. Otherwise it waits in line behind every other app, and while a phone starts that takes minutes.
+            Intent(context, AlarmReceiver::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND).setData(Uri.parse("clock:$alarmId/$slot"))
                 .putExtra(ALARM, alarmId).putExtra(PLANNED, planned.toEpochMilli()).putExtra(SLOT, slot.name),
             flag or PendingIntent.FLAG_IMMUTABLE,
         )
