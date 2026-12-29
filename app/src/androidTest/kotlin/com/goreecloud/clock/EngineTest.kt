@@ -149,14 +149,25 @@ class EngineTest {
     }
 
     @Test fun aLostBackupIsReplaced() {
+        Sound.silentStartObservedForTest = false
         Sound.silentForTest = true
-        val at = ringIn(5)
-        waitFor("The silent ring", 10) { entry(at) != null }
-        // As if Android had lost it.
-        val backup = engine.place(1, Slot.BACKUP, at, PendingIntent.FLAG_NO_CREATE)!!
-        context.getSystemService(AlarmManager::class.java).cancel(backup)
-        backup.cancel()
-        Sound.silentForTest = false
+        val at = try {
+            val planned = ringIn(5)
+            // begin() saves an entry before the player is prepared. Do not release the forced silence yet.
+            waitFor("The first sound was prepared but suppressed", 15) { Sound.silentStartObservedForTest }
+            assertEquals(Outcome.PLANNED, entry(planned)?.outcome)
+            assertFalse(isSounding())
+            // As if Android had lost it. Check that it really is gone before letting Clock try again.
+            val backup = engine.place(1, Slot.BACKUP, planned, PendingIntent.FLAG_NO_CREATE)!!
+            context.getSystemService(AlarmManager::class.java).cancel(backup)
+            backup.cancel()
+            assertTrue("Android still holds the backup", engine.place(1, Slot.BACKUP, planned, PendingIntent.FLAG_NO_CREATE) == null)
+            say("First sound suppressed; Android backup cancelled")
+            planned
+        } finally {
+            Sound.silentForTest = false
+            Sound.silentStartObservedForTest = false
+        }
         val entry = waitForSound(at, 75)
         assertTrue(entry.byBackup)
         assertEquals(Reason.FIRST_RING_SILENT, entry.reason)

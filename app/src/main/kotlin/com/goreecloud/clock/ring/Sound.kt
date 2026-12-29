@@ -56,7 +56,11 @@ class Sound(private val context: Context) {
             new.setVolume(QUIET, QUIET)
             new.setOnErrorListener { _, what, extra -> Log.w(TAG, "The player stopped: $what $extra"); true }
             // Reading a file on a slow or missing place must not hold up the alarm, so it gets ready in the background.
-            new.setOnPreparedListener { if (it === player && !silentForTest) it.start() }
+            new.setOnPreparedListener {
+                if (it === player) {
+                    if (silentForTest) silentStartObservedForTest = true else it.start()
+                }
+            }
             new.prepareAsync()
             true
         } catch (e: IOException) {
@@ -141,6 +145,9 @@ class Sound(private val context: Context) {
 
         /** Only the tests set this: the player gets ready and then never starts. */
         @Volatile internal var silentForTest = false
+
+        /** The test waits for actual suppression, not merely for the saved ring entry. */
+        @Volatile internal var silentStartObservedForTest = false
 
         fun isSilencedByDoNotDisturb(context: Context): Boolean {
             val notifications = context.getSystemService(NotificationManager::class.java)
