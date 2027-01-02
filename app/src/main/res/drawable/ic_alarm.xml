@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Twin bells in one color, from GoreeCloud/brand-assets, products/clock. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="128" android:viewportHeight="128">
+    <group>
+        <clip-path android:pathData="M0,0H128V128H0ZM64,27A42,42 0,1 0,64 111A42,42 0,1 0,64 27Z" android:fillType="evenOdd" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M20,37a18,18 0,1 0,36 0a18,18 0,1 0,-36 0Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M72,37a18,18 0,1 0,36 0a18,18 0,1 0,-36 0Z" />
+        <path android:pathData="M42,96L33,108M86,96L95,108" android:strokeColor="#FFFFFFFF" android:strokeWidth="9" android:strokeLineCap="round" />
+    </group>
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M64,33A36,36 0,1 0,64 105A36,36 0,1 0,64 33ZM64,43A4,4 0,0 0,60 47V69A4,4 0,0 0,61.94 72.43L76.94,81.43A4,4 0,0 0,81.06 74.57L68,66.74V47A4,4 0,0 0,64 43Z" />
+</vector>

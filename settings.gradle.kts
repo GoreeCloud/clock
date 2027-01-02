@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-pluginManagement { repositories { mavenCentral(); gradlePluginPortal() } }
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories { mavenCentral() }
+    repositories { google(); mavenCentral() }
 }
 rootProject.name = "GoreeCloudClock"
-include(":schedule")
+include(":schedule", ":app")

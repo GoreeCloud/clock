@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-plugins { kotlin("jvm") version "2.4.21" }
+plugins { id("org.jetbrains.kotlin.jvm") }
 
 kotlin {
     compilerOptions {
